@@ -54,6 +54,7 @@ malware-simulado-python/
 │   ├── dados_confidenciais
 │   └── senhas.txt
 ├── images/                # capturas de tela da demonstração
+├── requirements.txt       # dependências do projeto
 ├── README.md
 └── .gitignore
 ```
@@ -67,10 +68,10 @@ Arquivos gerados em tempo de execução (não versionados):
 ## ✅ Requisitos
 
 - Python 3.8 ou superior
-- Biblioteca `cryptography`
+- Biblioteca `cryptography` (listada em [`requirements.txt`](./requirements.txt))
 
 ```bash
-pip install cryptography
+pip install -r requirements.txt
 ```
 
 ## ▶️ Como executar
@@ -89,6 +90,9 @@ Backup criado em teste_files_backup
 A chave já existe. Mantendo a atual.
 Ransomware executado! Arquivos criptografados!
 ```
+
+> Na **primeira execução** a mensagem `A chave já existe...` não aparece: ela só é exibida
+> quando a `chave.key` já foi criada em uma execução anterior.
 
 3. Execute a restauração:
 

@@ -35,4 +35,4 @@ def main():
     print("Arquivos restaurados com sucesso!")
 
 if __name__ == "__main__":
-        main()
+    main()

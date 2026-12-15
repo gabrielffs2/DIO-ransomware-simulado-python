@@ -16,7 +16,7 @@ def gerar_chave():
 def carregar_chave():
     return open("chave.key", "rb").read()
 
-#3.Criptografar um único arquivo
+#3. Criptografar um único arquivo
 def criptografar_arquivo(arquivo, chave):
     f = Fernet(chave)
     with open(arquivo, "rb") as file:
@@ -47,7 +47,7 @@ def fazer_backup():
         print("Backup já existe. Mantendo o backup atual.")
         return
     shutil.copytree("teste_files", "teste_files_backup")
-    print("backup criado em teste_files_backup")
+    print("Backup criado em teste_files_backup")
 
 #6. Execução principal
 def main():
