@@ -1,0 +1,15 @@
+# Chave de criptografia gerada em tempo de execução
+chave.key
+
+# Cópia de segurança criada pelo script
+teste_files_backup/
+
+# Mensagem de resgate gerada em tempo de execução
+LEIA_ISSO.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
