@@ -104,7 +104,15 @@ Arquivos restaurados com sucesso!
 
 ## 🖼️ Demonstração
 
-As capturas de tela estão na pasta [`images/`](./images).
+### Código
+
+| Criptografia (`ransomware.py`) | Restauração (`descriptografar.py`) |
+|---|---|
+| ![Script de criptografia](images/01-ransomware-py.png) | ![Script de restauração](images/02-descriptografar-py.png) |
+
+### Execução
+
+![Execução do ransomware e restauração dos arquivos](images/03-demonstracao.png)
 
 ## 🚫 O que este projeto **não** faz
 
