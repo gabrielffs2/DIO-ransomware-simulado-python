@@ -144,7 +144,9 @@ Para manter o caráter educacional e seguro, a simulação:
 
 ## 👤 Autor
 
-**Seu nome aqui** — estudante de cibersegurança na DIO.
+**Gabriel Fazio** — [@gabrielffs2](https://github.com/gabrielffs2)
+
+Estudante de cibersegurança na DIO.
 
 ---
 
