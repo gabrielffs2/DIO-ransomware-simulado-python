@@ -12,26 +12,27 @@ Simples em Python e Aprendendo a se Proteger"** da [DIO](https://dio.me).
 O objetivo é entender **como um malware funciona por dentro** — criptografia de arquivos no
 ransomware e captura de teclas no keylogger — para depois compreender **como se proteger**.
 
-O projeto tem duas partes:
+O projeto tem duas partes, cada uma em sua própria pasta:
 
-| Parte | Script(s) | O que faz |
-|---|---|---|
-| **Ransomware** | `ransomware.py` + `descriptografar.py` | criptografa os arquivos de `teste_files` e permite restaurá-los |
-| **Keylogger** | `keylogger.py` | registra as teclas digitadas em `log.txt` (captura local, com console) |
-| **Keylogger (furtivo)** | `keylogger.pyw` | mesma captura local executada com `pythonw` — sem janela de console |
-| **Keylogger (e-mail)** | `keylogger_email.py` | envia o log capturado por e-mail em intervalos regulares (requer variáveis de ambiente) |
+| Parte | Pasta | Script(s) | O que faz |
+|---|---|---|---|
+| **Ransomware** | `ransomware/` | `ransomware.py` + `descriptografar.py` | criptografa os arquivos de `teste_files` e permite restaurá-los |
+| **Keylogger** | `keylogger/` | `keylogger.py` | registra as teclas digitadas em `log.txt` (captura local, com console) |
+| **Keylogger (furtivo)** | `keylogger/` | `keylogger.pyw` | mesma captura local executada com `pythonw` — sem janela de console |
+| **Keylogger (e-mail)** | `keylogger/` | `keylogger_email.py` | envia o log capturado por e-mail em intervalos regulares (requer variáveis de ambiente) |
 
-A simulação atua apenas sobre a pasta `teste_files` e sobre um arquivo de log local, com dados
-fictícios criados para o estudo.
+A simulação atua apenas sobre a pasta `ransomware/teste_files` e sobre um arquivo de log local,
+com dados fictícios criados para o estudo.
 
-> A variante com **envio por e-mail** (`keylogger_email.py`) também está no repositório,
+> A variante com **envio por e-mail** (`keylogger/keylogger_email.py`) também está no repositório,
 > mas **sem credenciais**: o e-mail e a senha de app são lidos de variáveis de ambiente.
 
 ## ⚙️ Como funciona
 
-O projeto tem quatro scripts e uma variante furtiva do keylogger (`keylogger.pyw`).
+O projeto tem quatro scripts e uma variante furtiva do keylogger (`keylogger/keylogger.pyw`),
+divididos nas pastas `ransomware/` e `keylogger/`.
 
-### `ransomware.py`
+### `ransomware/ransomware.py`
 
 1. **Backup** — copia `teste_files` para `teste_files_backup` antes de qualquer coisa.
 2. **Geração da chave** — cria uma chave com `Fernet` e salva em `chave.key`.
@@ -41,13 +42,13 @@ O projeto tem quatro scripts e uma variante furtiva do keylogger (`keylogger.pyw
 4. **Criptografia** — lê cada arquivo, criptografa com a chave e sobrescreve o conteúdo.
 5. **Mensagem de resgate** — cria o arquivo `LEIA_ISSO.txt` com o texto da "extorsão" simulada.
 
-### `descriptografar.py`
+### `ransomware/descriptografar.py`
 
 1. Carrega a chave de `chave.key`.
 2. Percorre `teste_files`, descriptografa cada arquivo e restaura o conteúdo original.
 3. Arquivos que não estiverem criptografados são ignorados (`InvalidToken`), sem interromper o processo.
 
-### `keylogger.py`
+### `keylogger/keylogger.py`
 
 1. **Listener global** — `keyboard.Listener` do `pynput` recebe as teclas pressionadas em qualquer janela.
 2. **Teclas normais** — letras, números e símbolos são gravados com `key.char`.
@@ -55,7 +56,7 @@ O projeto tem quatro scripts e uma variante furtiva do keylogger (`keylogger.pyw
 4. **Teclas modificadoras** — Shift, Ctrl, Alt, Cmd e Caps Lock são ignoradas (lista `IGNORAR`).
 5. **Gravação** — cada tecla é adicionada ao final de `log.txt`, em UTF-8.
 
-### `keylogger.pyw` (modo furtivo)
+### `keylogger/keylogger.pyw` (modo furtivo)
 
 É o mesmo código do `keylogger.py`, salvo com a extensão `.pyw`. No Windows, essa extensão é
 associada ao `pythonw.exe`, que executa o script **sem abrir janela de console** — o usuário não
@@ -65,7 +66,7 @@ vê o processo rodando. É por isso que malwares usam `.pyw` (e `.vbs`) para se 
 - **Encerrar:** não existe `Ctrl+C` sem console. Use o Gerenciador de Tarefas ou o PowerShell
   (`Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force`).
 
-### `keylogger_email.py`
+### `keylogger/keylogger_email.py`
 
 1. **Captura em memória** — as teclas são acumuladas em uma string `log`, sem gravar arquivo.
 2. **Agendamento** — `Timer(60, enviar_email)` é reagendado a cada envio.
@@ -87,26 +88,28 @@ Sem a chave, o conteúdo não pode ser recuperado — é exatamente esse o princ
 
 ```text
 malware-simulado-python/
-├── ransomware.py          # script de criptografia
-├── descriptografar.py     # script de restauração
-├── keylogger.py           # captura local de teclas (console)
-├── keylogger.pyw          # versão furtiva — mesma captura sem janela de console
-├── keylogger_email.py     # captura + envio por e-mail (credenciais via ambiente)
-├── teste_files/           # arquivos fictícios usados no teste
-│   ├── dados_confidenciais
-│   └── senhas.txt
-├── images/                # capturas de tela da demonstração
-├── requirements.txt       # dependências do projeto
+├── ransomware/                # parte 1 — criptografia de arquivos
+│   ├── ransomware.py          # script de criptografia
+│   ├── descriptografar.py     # script de restauração
+│   └── teste_files/           # arquivos fictícios usados no teste
+│       ├── dados_confidenciais
+│       └── senhas.txt
+├── keylogger/                 # parte 2 — captura de teclas
+│   ├── keylogger.py           # captura local com console
+│   ├── keylogger.pyw          # versão furtiva — sem janela de console
+│   └── keylogger_email.py     # captura + envio por e-mail (credenciais via ambiente)
+├── images/                    # capturas de tela da demonstração
+├── requirements.txt           # dependências do projeto
 ├── README.md
 └── .gitignore
 ```
 
 Arquivos gerados em tempo de execução (não versionados):
 
-- `chave.key` — chave de criptografia
-- `teste_files_backup/` — cópia de segurança dos originais
-- `LEIA_ISSO.txt` — mensagem de resgate simulada
-- `log.txt` — teclas capturadas pelo keylogger
+- `ransomware/chave.key` — chave de criptografia
+- `ransomware/teste_files_backup/` — cópia de segurança dos originais
+- `ransomware/LEIA_ISSO.txt` — mensagem de resgate simulada
+- `keylogger/log.txt` — teclas capturadas pelo keylogger
 
 ## ✅ Requisitos
 
@@ -119,10 +122,16 @@ pip install -r requirements.txt
 
 ## ▶️ Como executar
 
-1. Crie a pasta `teste_files` com arquivos de teste (dados fictícios).
-2. Execute a criptografia:
+> Os scripts usam caminhos relativos, então execute cada um **de dentro da sua pasta**.
+
+### Parte 1 — Ransomware
+
+1. A pasta `ransomware/teste_files` já vem com arquivos fictícios de teste. Se quiser, troque o
+   conteúdo deles por outros dados fictícios.
+2. Entre na pasta `ransomware` e execute a criptografia:
 
 ```bash
+cd ransomware
 python ransomware.py
 ```
 
@@ -137,7 +146,7 @@ Ransomware executado! Arquivos criptografados!
 > Na **primeira execução** a mensagem `A chave já existe...` não aparece: ela só é exibida
 > quando a `chave.key` já foi criada em uma execução anterior.
 
-3. Execute a restauração:
+3. Ainda na pasta `ransomware`, execute a restauração:
 
 ```bash
 python descriptografar.py
@@ -149,7 +158,14 @@ Saída esperada:
 Arquivos restaurados com sucesso!
 ```
 
-4. Execute o keylogger:
+### Parte 2 — Keylogger
+
+4. Entre na pasta `keylogger` (se você veio de `ransomware/`, use `cd ../keylogger`;
+   se está na raiz do projeto, use `cd keylogger`):
+
+```bash
+cd ../keylogger
+```
 
 **Com console (`keylogger.py`):**
 
@@ -157,12 +173,12 @@ Arquivos restaurados com sucesso!
 python keylogger.py
 ```
 
-Digite em qualquer janela e abra o `log.txt` gerado na pasta do projeto.
+Digite em qualquer janela e abra o `log.txt` gerado na pasta `keylogger/`.
 Para encerrar, pressione **Ctrl+C** no terminal.
 
 **Versão furtiva, sem console (`keylogger.pyw`):**
 
-Dê duplo clique em `keylogger.pyw` ou execute no terminal:
+Dê duplo clique em `keylogger.pyw` ou execute no terminal, já dentro da pasta `keylogger`:
 
 ```powershell
 pythonw keylogger.pyw
@@ -183,7 +199,7 @@ Get-Process pythonw -ErrorAction SilentlyContinue
 
 > Se não retornar nada, o processo foi encerrado.
 
-5. Execute o keylogger com envio por e-mail (opcional):
+5. Execute o keylogger com envio por e-mail (opcional), ainda dentro da pasta `keylogger`:
 
 ```powershell
 $env:EMAIL_ORIGEM  = "seu.email@gmail.com"
@@ -199,7 +215,7 @@ python keylogger_email.py
 
 ### Código
 
-| Criptografia (`ransomware.py`) | Restauração (`descriptografar.py`) |
+| Criptografia (`ransomware/ransomware.py`) | Restauração (`ransomware/descriptografar.py`) |
 |---|---|
 | ![Script de criptografia](images/01-ransomware-py.png) | ![Script de restauração](images/02-descriptografar-py.png) |
 
@@ -209,7 +225,7 @@ python keylogger_email.py
 
 ## 📧 Keylogger com envio por e-mail
 
-`keylogger_email.py` é a variante que envia o log por e-mail a cada 60 segundos.
+`keylogger/keylogger_email.py` é a variante que envia o log por e-mail a cada 60 segundos.
 
 > ⚠️ Use **somente conta de teste** e envie **apenas para você mesmo**. O arquivo não contém
 > credenciais: elas vêm de variáveis de ambiente.
@@ -217,7 +233,7 @@ python keylogger_email.py
 ### Configuração
 
 1. No Gmail, ative a verificação em duas etapas e gere uma **senha de app**.
-2. No terminal, defina as variáveis e execute:
+2. No terminal, já dentro da pasta `keylogger`, defina as variáveis e execute:
 
 ```powershell
 $env:EMAIL_ORIGEM  = "seu.email@gmail.com"
@@ -273,7 +289,7 @@ Para manter o caráter educacional e seguro, a simulação:
 - não cria persistência (não inicia com o sistema);
 - não se oculta de antivírus;
 - não envia dados sem configuração explícita — o envio por e-mail só acontece com as variáveis de ambiente definidas e para o destino escolhido;
-- não criptografa nada fora da pasta `teste_files`;
+- não criptografa nada fora da pasta `ransomware/teste_files`;
 - não usa dados reais.
 
 ## 🛡️ Como se proteger de um ransomware
