@@ -155,7 +155,7 @@ Para encerrar, pressione **Ctrl+C** no terminal.
 ```powershell
 $env:EMAIL_ORIGEM  = "seu.email@gmail.com"
 $env:EMAIL_DESTINO = "seu.email@gmail.com"
-$env:EMAIL_SENHA   = "sua_senha_de_app"
+$env:EMAIL_SENHA   = "abcd efgh ijkl mnop"   # valor fictício — troque pela sua senha de app
 python keylogger_email.py
 ```
 
@@ -189,7 +189,7 @@ python keylogger_email.py
 ```powershell
 $env:EMAIL_ORIGEM  = "seu.email@gmail.com"
 $env:EMAIL_DESTINO = "seu.email@gmail.com"
-$env:EMAIL_SENHA   = "sua_senha_de_app"
+$env:EMAIL_SENHA   = "abcd efgh ijkl mnop"   # valor fictício — troque pela sua senha de app
 python keylogger_email.py
 ```
 
