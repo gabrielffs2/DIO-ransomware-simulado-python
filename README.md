@@ -18,17 +18,17 @@ O projeto tem duas partes:
 |---|---|---|
 | **Ransomware** | `ransomware.py` + `descriptografar.py` | criptografa os arquivos de `teste_files` e permite restaurá-los |
 | **Keylogger** | `keylogger.py` | registra as teclas digitadas em `log.txt` (captura local) |
+| **Keylogger (e-mail)** | `keylogger_email.py` | envia o log capturado por e-mail em intervalos regulares (requer variáveis de ambiente) |
 
 A simulação atua apenas sobre a pasta `teste_files` e sobre um arquivo de log local, com dados
 fictícios criados para o estudo.
 
-> A variante de keylogger com **envio por e-mail** foi estudada, mas não está versionada:
-> depende de credenciais e está apenas documentada mais abaixo, na seção
-> **Keylogger com envio por e-mail**.
+> A variante com **envio por e-mail** (`keylogger_email.py`) também está no repositório,
+> mas **sem credenciais**: o e-mail e a senha de app são lidos de variáveis de ambiente.
 
 ## ⚙️ Como funciona
 
-O projeto tem três scripts.
+O projeto tem quatro scripts.
 
 ### `ransomware.py`
 
@@ -54,6 +54,14 @@ O projeto tem três scripts.
 4. **Teclas modificadoras** — Shift, Ctrl, Alt, Cmd e Caps Lock são ignoradas (lista `IGNORAR`).
 5. **Gravação** — cada tecla é adicionada ao final de `log.txt`, em UTF-8.
 
+### `keylogger_email.py`
+
+1. **Captura em memória** — as teclas são acumuladas em uma string `log`, sem gravar arquivo.
+2. **Agendamento** — `Timer(60, enviar_email)` é reagendado a cada envio.
+3. **Envio** — `enviar_email()` monta um `MIMEText` em UTF-8, conecta em `smtp.gmail.com:587`, chama `starttls()`, autentica e envia.
+4. **Limpeza** — o `log` só é zerado depois que o envio dá certo.
+5. **Credenciais** — lidas de `EMAIL_ORIGEM`, `EMAIL_DESTINO` e `EMAIL_SENHA` (variáveis de ambiente); nada de senha no código.
+
 ### Sobre o `Fernet`
 
 O `Fernet` é uma implementação de criptografia **simétrica** da biblioteca `cryptography`:
@@ -71,6 +79,7 @@ malware-simulado-python/
 ├── ransomware.py          # script de criptografia
 ├── descriptografar.py     # script de restauração
 ├── keylogger.py           # captura local de teclas
+├── keylogger_email.py     # captura + envio por e-mail (credenciais via ambiente)
 ├── teste_files/           # arquivos fictícios usados no teste
 │   ├── dados_confidenciais
 │   └── senhas.txt
@@ -141,6 +150,18 @@ Para encerrar, pressione **Ctrl+C** no terminal.
 > janela de console**. Nesse caso não há Ctrl+C: encerre pelo Gerenciador de Tarefas ou com
 > `Get-Process pythonw | Stop-Process -Force`.
 
+5. Execute o keylogger com envio por e-mail (opcional):
+
+```powershell
+$env:EMAIL_ORIGEM  = "seu.email@gmail.com"
+$env:EMAIL_DESTINO = "seu.email@gmail.com"
+$env:EMAIL_SENHA   = "sua_senha_de_app"
+python keylogger_email.py
+```
+
+> Use somente conta de teste e envio para você mesmo. As variáveis `$env:` valem apenas para
+> aquela janela do terminal.
+
 ## 🖼️ Demonstração
 
 ### Código
@@ -153,10 +174,28 @@ Para encerrar, pressione **Ctrl+C** no terminal.
 
 ![Execução do ransomware e restauração dos arquivos](images/03-demonstracao.png)
 
-## 📧 Keylogger com envio por e-mail (documentado)
+## 📧 Keylogger com envio por e-mail
 
-Durante o desafio também foi estudada a variante que envia o log por e-mail a cada 60 segundos.
-Ela **não está versionada** neste repositório porque depende de credenciais (senha de app do Gmail).
+`keylogger_email.py` é a variante que envia o log por e-mail a cada 60 segundos.
+
+> ⚠️ Use **somente conta de teste** e envie **apenas para você mesmo**. O arquivo não contém
+> credenciais: elas vêm de variáveis de ambiente.
+
+### Configuração
+
+1. No Gmail, ative a verificação em duas etapas e gere uma **senha de app**.
+2. No terminal, defina as variáveis e execute:
+
+```powershell
+$env:EMAIL_ORIGEM  = "seu.email@gmail.com"
+$env:EMAIL_DESTINO = "seu.email@gmail.com"
+$env:EMAIL_SENHA   = "sua_senha_de_app"
+python keylogger_email.py
+```
+
+- `$env:` vale apenas para aquela janela do terminal;
+- se alguma variável faltar, o script avisa e encerra;
+- para encerrar o keylogger, use `Ctrl+C`.
 
 ### Como funciona
 
@@ -170,12 +209,14 @@ Ela **não está versionada** neste repositório porque depende de credenciais (
 ```python
 import os
 
-EMAIL_ORIGEM = os.environ["EMAIL_ORIGEM"]
-EMAIL_DESTINO = os.environ["EMAIL_DESTINO"]
-SENHA_EMAIL = os.environ["EMAIL_SENHA"]
+EMAIL_ORIGEM = os.environ.get("EMAIL_ORIGEM")
+EMAIL_DESTINO = os.environ.get("EMAIL_DESTINO")
+SENHA_EMAIL = os.environ.get("EMAIL_SENHA")
 ```
 
 Senha de app nunca vai para o arquivo: um repositório público expõe também o histórico do Git.
+Se uma senha for commitada por engano, **excluir em um novo commit não basta** — ela continua no
+histórico. O único conserto real é revogar a senha e gerar outra.
 
 ### Pontos de atenção encontrados no laboratório
 
@@ -191,7 +232,7 @@ Para manter o caráter educacional e seguro, a simulação:
 - não se espalha pela rede;
 - não cria persistência (não inicia com o sistema);
 - não se oculta de antivírus;
-- não envia dados para lugar nenhum — a variante com e-mail é apenas documentada, sem credenciais;
+- não envia dados sem configuração explícita — o envio por e-mail só acontece com as variáveis de ambiente definidas e para o destino escolhido;
 - não criptografa nada fora da pasta `teste_files`;
 - não usa dados reais.
 
