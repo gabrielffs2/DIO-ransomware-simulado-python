@@ -7,6 +7,12 @@ teste_files_backup/
 # Mensagem de resgate gerada em tempo de execução
 LEIA_ISSO.txt
 
+# Log do keylogger gerado em tempo de execução
+log.txt
+
+# Credenciais de e-mail (não versionar)
+.env
+
 # Python
 __pycache__/
 *.pyc

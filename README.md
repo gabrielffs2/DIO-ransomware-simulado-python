@@ -1,4 +1,4 @@
-# Simulação de Ransomware em Python — Projeto Educacional
+# Simulação de Malware em Python — Projeto Educacional
 
 > ⚠️ **Aviso:** este projeto é uma **simulação para fins de estudo**. Ele deve ser executado
 > **somente em ambiente isolado** (máquina virtual ou laboratório próprio), com **dados fictícios**.
@@ -9,14 +9,26 @@
 Este projeto foi desenvolvido como parte do desafio **"Simulando um Malware de Captura de Dados
 Simples em Python e Aprendendo a se Proteger"** da [DIO](https://dio.me).
 
-O objetivo é entender **como um ransomware funciona por dentro** — criptografia de arquivos,
-mensagem de resgate e a chave de descriptografia — para depois compreender **como se proteger**.
+O objetivo é entender **como um malware funciona por dentro** — criptografia de arquivos no
+ransomware e captura de teclas no keylogger — para depois compreender **como se proteger**.
 
-A simulação atua apenas sobre a pasta `teste_files`, que contém dados fictícios criados para o estudo.
+O projeto tem duas partes:
+
+| Parte | Script(s) | O que faz |
+|---|---|---|
+| **Ransomware** | `ransomware.py` + `descriptografar.py` | criptografa os arquivos de `teste_files` e permite restaurá-los |
+| **Keylogger** | `keylogger.py` | registra as teclas digitadas em `log.txt` (captura local) |
+
+A simulação atua apenas sobre a pasta `teste_files` e sobre um arquivo de log local, com dados
+fictícios criados para o estudo.
+
+> A variante de keylogger com **envio por e-mail** foi estudada, mas não está versionada:
+> depende de credenciais e está apenas documentada mais abaixo, na seção
+> **Keylogger com envio por e-mail**.
 
 ## ⚙️ Como funciona
 
-O projeto é dividido em dois scripts:
+O projeto tem três scripts.
 
 ### `ransomware.py`
 
@@ -34,6 +46,14 @@ O projeto é dividido em dois scripts:
 2. Percorre `teste_files`, descriptografa cada arquivo e restaura o conteúdo original.
 3. Arquivos que não estiverem criptografados são ignorados (`InvalidToken`), sem interromper o processo.
 
+### `keylogger.py`
+
+1. **Listener global** — `keyboard.Listener` do `pynput` recebe as teclas pressionadas em qualquer janela.
+2. **Teclas normais** — letras, números e símbolos são gravados com `key.char`.
+3. **Teclas especiais** — espaço, Enter, Tab, Backspace e Esc viram texto legível (`[BACKSPACE]`, `[ESC]` etc.).
+4. **Teclas modificadoras** — Shift, Ctrl, Alt, Cmd e Caps Lock são ignoradas (lista `IGNORAR`).
+5. **Gravação** — cada tecla é adicionada ao final de `log.txt`, em UTF-8.
+
 ### Sobre o `Fernet`
 
 O `Fernet` é uma implementação de criptografia **simétrica** da biblioteca `cryptography`:
@@ -50,6 +70,7 @@ Sem a chave, o conteúdo não pode ser recuperado — é exatamente esse o princ
 malware-simulado-python/
 ├── ransomware.py          # script de criptografia
 ├── descriptografar.py     # script de restauração
+├── keylogger.py           # captura local de teclas
 ├── teste_files/           # arquivos fictícios usados no teste
 │   ├── dados_confidenciais
 │   └── senhas.txt
@@ -64,11 +85,12 @@ Arquivos gerados em tempo de execução (não versionados):
 - `chave.key` — chave de criptografia
 - `teste_files_backup/` — cópia de segurança dos originais
 - `LEIA_ISSO.txt` — mensagem de resgate simulada
+- `log.txt` — teclas capturadas pelo keylogger
 
 ## ✅ Requisitos
 
 - Python 3.8 ou superior
-- Biblioteca `cryptography` (listada em [`requirements.txt`](./requirements.txt))
+- Bibliotecas `cryptography` e `pynput` (listadas em [`requirements.txt`](./requirements.txt))
 
 ```bash
 pip install -r requirements.txt
@@ -106,6 +128,19 @@ Saída esperada:
 Arquivos restaurados com sucesso!
 ```
 
+4. Execute o keylogger:
+
+```bash
+python keylogger.py
+```
+
+Digite em qualquer janela e abra o `log.txt` gerado na pasta do projeto.
+Para encerrar, pressione **Ctrl+C** no terminal.
+
+> O keylogger também pode ser renomeado para `.pyw` e executado com `pythonw`, rodando **sem
+> janela de console**. Nesse caso não há Ctrl+C: encerre pelo Gerenciador de Tarefas ou com
+> `Get-Process pythonw | Stop-Process -Force`.
+
 ## 🖼️ Demonstração
 
 ### Código
@@ -118,6 +153,37 @@ Arquivos restaurados com sucesso!
 
 ![Execução do ransomware e restauração dos arquivos](images/03-demonstracao.png)
 
+## 📧 Keylogger com envio por e-mail (documentado)
+
+Durante o desafio também foi estudada a variante que envia o log por e-mail a cada 60 segundos.
+Ela **não está versionada** neste repositório porque depende de credenciais (senha de app do Gmail).
+
+### Como funciona
+
+1. As teclas são acumuladas em uma string `log` na memória, sem gravar arquivo.
+2. Um `Timer(60, enviar_email)` agenda o envio periódico.
+3. `enviar_email()` monta um `MIMEText` em UTF-8, conecta em `smtp.gmail.com:587`, chama `starttls()`, autentica e envia.
+4. Depois do envio, o `log` é zerado.
+
+### Credenciais fora do código
+
+```python
+import os
+
+EMAIL_ORIGEM = os.environ["EMAIL_ORIGEM"]
+EMAIL_DESTINO = os.environ["EMAIL_DESTINO"]
+SENHA_EMAIL = os.environ["EMAIL_SENHA"]
+```
+
+Senha de app nunca vai para o arquivo: um repositório público expõe também o histórico do Git.
+
+### Pontos de atenção encontrados no laboratório
+
+- **`Timer` fora do `if log:`** — se o reagendamento ficar dentro do `if`, o primeiro ciclo com log vazio encerra a cadeia e o envio nunca mais acontece.
+- **`timeout` no `SMTP`** — sem ele, uma porta bloqueada trava o script indefinidamente, sem mensagem de erro.
+- **UTF-8 no `MIMEText`** — texto com acento gera `UnicodeEncodeError` no charset padrão.
+- **Limpar o `log` só depois do envio** — se a limpeza ficar no `except`, o conteúdo capturado é perdido quando o envio falha.
+
 ## 🚫 O que este projeto **não** faz
 
 Para manter o caráter educacional e seguro, a simulação:
@@ -125,7 +191,7 @@ Para manter o caráter educacional e seguro, a simulação:
 - não se espalha pela rede;
 - não cria persistência (não inicia com o sistema);
 - não se oculta de antivírus;
-- não envia dados para lugar nenhum;
+- não envia dados para lugar nenhum — a variante com e-mail é apenas documentada, sem credenciais;
 - não criptografa nada fora da pasta `teste_files`;
 - não usa dados reais.
 
@@ -141,6 +207,16 @@ Para manter o caráter educacional e seguro, a simulação:
 - **Segmentação de rede**, para limitar o alcance de uma infecção.
 - **Treinamento e conscientização** das pessoas.
 
+## 🛡️ Como se proteger de um keylogger
+
+- **EDR/antivírus com detecção comportamental**: um processo desconhecido instalando gancho de teclado (e rodando sem janela, como `pythonw`) é comportamento anômalo.
+- **MFA**: o segundo fator não passa pelo teclado do computador.
+- **Gerenciador de senhas**: a senha é preenchida automaticamente, não digitada.
+- **Allowlisting de aplicativos**: só executa o que está autorizado.
+- **Monitorar conexões de saída** e alertas do provedor de e-mail para envios automatizados.
+- **Teclado virtual** em bancos e sites sensíveis.
+- **Segurança física**: dispositivo USB desconhecido pode ser um keylogger de hardware.
+
 ## 🧠 Aprendizados
 
 - Como a criptografia simétrica funciona na prática com `Fernet`.
@@ -148,11 +224,13 @@ Para manter o caráter educacional e seguro, a simulação:
 - Como `os.walk` pode ser usado para percorrer diretórios.
 - A importância do backup antes de qualquer operação destrutiva.
 - Como detectar o padrão "criptografia em massa + mensagem de resgate" (antivírus e EDR).
+- Como um listener global de teclado funciona na prática com `pynput`.
+- Como funciona o envio automatizado por SMTP e como o provedor de e-mail reage a ele.
+- Por que MFA, gerenciador de senhas e EDR reduzem o impacto de um keylogger.
 
 ## 🔜 Próximos passos
 
-- Adicionar um **keylogger educacional**, com captura local em arquivo `.txt` e discussão de
-  furtividade e envio por e-mail, junto com as defesas correspondentes.
+- Adicionar **testes automatizados** para o ciclo de criptografia e restauração.
 
 ## 👤 Autor
 
