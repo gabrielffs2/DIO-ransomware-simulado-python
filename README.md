@@ -244,9 +244,8 @@ python keylogger_email.py
 | ![Terminal do keylogger com envio periódico](images/06-keylogger-timer.png) | ![E-mails recebidos na caixa de entrada](images/07-keylogger-emails.png) | ![E-mail recebido com o texto capturado](images/08-keylogger-email-recebido.png) |
 
 > As imagens foram capturadas durante a aula. A versão final dos scripts está nas pastas
-> `keylogger/` e `ransomware/`. Na imagem do código com envio por e-mail, o endereço e a senha
-> de app estão cobertos por uma barra preta; o script do repositório lê esses dados de
-> variáveis de ambiente.
+> `keylogger/` e `ransomware/`. Na imagem do código com envio por e-mail, o e-mail e a senha
+> exibidos são valores fictícios; o script do repositório lê esses dados de variáveis de ambiente.
 
 ## 📧 Keylogger com envio por e-mail
 
