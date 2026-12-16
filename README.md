@@ -213,15 +213,34 @@ python keylogger_email.py
 
 ## 🖼️ Demonstração
 
-### Código
+### Ransomware
+
+**Código:**
 
 | Criptografia (`ransomware/ransomware.py`) | Restauração (`ransomware/descriptografar.py`) |
 |---|---|
 | ![Script de criptografia](images/01-ransomware-py.png) | ![Script de restauração](images/02-descriptografar-py.png) |
 
-### Execução
+**Execução:**
 
 ![Execução do ransomware e restauração dos arquivos](images/03-demonstracao.png)
+
+### Keylogger
+
+**Captura local:**
+
+| Execução do keylogger | Log capturado (`log.txt`) |
+|---|---|
+| ![Execução do keylogger](images/04-keylogger-execucao.png) | ![Log gerado pelo keylogger](images/05-keylogger-log.png) |
+
+**Envio por e-mail:**
+
+| Terminal — envio periódico | Caixa de entrada | E-mail recebido |
+|---|---|---|
+| ![Terminal do keylogger com envio periódico](images/06-keylogger-timer.png) | ![E-mails recebidos na caixa de entrada](images/07-keylogger-emails.png) | ![E-mail recebido com o texto capturado](images/08-keylogger-email-recebido.png) |
+
+> As imagens foram capturadas durante a aula. A versão final dos scripts está nas pastas
+> `keylogger/` e `ransomware/`.
 
 ## 📧 Keylogger com envio por e-mail
 
