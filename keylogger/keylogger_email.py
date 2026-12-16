@@ -2,11 +2,12 @@
 # Execute somente em laboratório próprio, com conta de teste e envio para o próprio e-mail.
 # As credenciais são lidas de variáveis de ambiente (EMAIL_ORIGEM, EMAIL_DESTINO, EMAIL_SENHA).
 
-from pynput import keyboard
-import smtplib
 import os
+import smtplib
 from email.mime.text import MIMEText
 from threading import Timer
+
+from pynput import keyboard
 
 log = ""
 

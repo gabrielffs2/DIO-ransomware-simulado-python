@@ -1,8 +1,11 @@
 from cryptography.fernet import Fernet, InvalidToken
 import os
 
+
 def carregar_chave():
-    return open("chave.key", "rb").read()
+    with open("chave.key", "rb") as chave_file:
+        return chave_file.read()
+
 
 def descriptografar_arquivo(arquivo, chave):
     f = Fernet(chave)
@@ -12,11 +15,15 @@ def descriptografar_arquivo(arquivo, chave):
     try:
         dados_descriptografados = f.decrypt(dados)
     except InvalidToken:
-        print(f"Erro: Não foi possível descriptografar o arquivo {arquivo}. A chave pode estar incorreta ou o arquivo pode estar corrompido.")
+        print(
+            f"Erro: Não foi possível descriptografar o arquivo {arquivo}. "
+            "A chave pode estar incorreta ou o arquivo pode estar corrompido."
+        )
         return
-        
+
     with open(arquivo, "wb") as file:
         file.write(dados_descriptografados)
+
 
 def encontrar_arquivos(diretorio):
     lista = []
@@ -27,12 +34,17 @@ def encontrar_arquivos(diretorio):
                 lista.append(caminho)
     return lista
 
+
 def main():
+    if not os.path.exists("chave.key"):
+        print("Chave não encontrada. Execute ransomware.py primeiro.")
+        return
     chave = carregar_chave()
     arquivos = encontrar_arquivos("teste_files")
     for arquivo in arquivos:
         descriptografar_arquivo(arquivo, chave)
     print("Arquivos restaurados com sucesso!")
+
 
 if __name__ == "__main__":
     main()
