@@ -10,9 +10,9 @@ from threading import Timer
 
 log = ""
 
-EMAIL_ORIGEM = teste@gmail.com
-EMAIL_DESTINO = teste@gmail.com
-SENHA_EMAIL = 12345
+EMAIL_ORIGEM = os.environ.get("EMAIL_ORIGEM")
+EMAIL_DESTINO = os.environ.get("EMAIL_DESTINO")
+SENHA_EMAIL = os.environ.get("EMAIL_SENHA")
 
 
 def enviar_email():
