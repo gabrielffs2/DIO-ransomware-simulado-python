@@ -231,11 +231,13 @@ python keylogger_email.py
 
 | Captura local (`Keylogger.py`) | Envio por e-mail (`Keylogger_email.py`) |
 |---|---|
-| ![Código e execução do keylogger](images/04-keylogger-execucao.png) | ![Código do keylogger com envio por e-mail](images/09-keylogger-email-codigo.png) |
+| ![Código do keylogger](images/04-keylogger-codigo.png) | ![Código do keylogger com envio por e-mail](images/09-keylogger-email-codigo.png) |
 
 **Captura local:**
 
-![Log gerado pelo keylogger](images/05-keylogger-log.png)
+| Execução do keylogger | Log capturado (`log.txt`) |
+|---|---|
+| ![Execução do keylogger](images/04-keylogger-execucao.png) | ![Log gerado pelo keylogger](images/05-keylogger-log.png) |
 
 **Envio por e-mail:**
 
