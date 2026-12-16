@@ -354,10 +354,6 @@ Para manter o caráter educacional e seguro, a simulação:
 - Por que credenciais nunca ficam no código — variáveis de ambiente e `.gitignore`.
 - Por que MFA, gerenciador de senhas e EDR reduzem o impacto de um keylogger.
 
-## 🔜 Próximos passos
-
-- Adicionar **testes automatizados** para o ciclo de criptografia e restauração.
-
 ## 👤 Autor
 
 **Gabriel Fazio** — [@gabrielffs2](https://github.com/gabrielffs2)
