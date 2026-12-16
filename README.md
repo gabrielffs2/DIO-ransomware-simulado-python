@@ -227,11 +227,15 @@ python keylogger_email.py
 
 ### Keylogger
 
+**Código:**
+
+| Captura local (`Keylogger.py`) | Envio por e-mail (`Keylogger_email.py`) |
+|---|---|
+| ![Código e execução do keylogger](images/04-keylogger-execucao.png) | ![Código do keylogger com envio por e-mail](images/09-keylogger-email-codigo.png) |
+
 **Captura local:**
 
-| Execução do keylogger | Log capturado (`log.txt`) |
-|---|---|
-| ![Execução do keylogger](images/04-keylogger-execucao.png) | ![Log gerado pelo keylogger](images/05-keylogger-log.png) |
+![Log gerado pelo keylogger](images/05-keylogger-log.png)
 
 **Envio por e-mail:**
 
@@ -240,7 +244,9 @@ python keylogger_email.py
 | ![Terminal do keylogger com envio periódico](images/06-keylogger-timer.png) | ![E-mails recebidos na caixa de entrada](images/07-keylogger-emails.png) | ![E-mail recebido com o texto capturado](images/08-keylogger-email-recebido.png) |
 
 > As imagens foram capturadas durante a aula. A versão final dos scripts está nas pastas
-> `keylogger/` e `ransomware/`.
+> `keylogger/` e `ransomware/`. Na imagem do código com envio por e-mail, o endereço e a senha
+> de app estão cobertos por uma barra preta; o script do repositório lê esses dados de
+> variáveis de ambiente.
 
 ## 📧 Keylogger com envio por e-mail
 
