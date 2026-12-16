@@ -17,7 +17,8 @@ O projeto tem duas partes:
 | Parte | Script(s) | O que faz |
 |---|---|---|
 | **Ransomware** | `ransomware.py` + `descriptografar.py` | criptografa os arquivos de `teste_files` e permite restaurá-los |
-| **Keylogger** | `keylogger.py` | registra as teclas digitadas em `log.txt` (captura local) |
+| **Keylogger** | `keylogger.py` | registra as teclas digitadas em `log.txt` (captura local, com console) |
+| **Keylogger (furtivo)** | `keylogger.pyw` | mesma captura local executada com `pythonw` — sem janela de console |
 | **Keylogger (e-mail)** | `keylogger_email.py` | envia o log capturado por e-mail em intervalos regulares (requer variáveis de ambiente) |
 
 A simulação atua apenas sobre a pasta `teste_files` e sobre um arquivo de log local, com dados
@@ -28,7 +29,7 @@ fictícios criados para o estudo.
 
 ## ⚙️ Como funciona
 
-O projeto tem quatro scripts.
+O projeto tem quatro scripts e uma variante furtiva do keylogger (`keylogger.pyw`).
 
 ### `ransomware.py`
 
@@ -54,6 +55,16 @@ O projeto tem quatro scripts.
 4. **Teclas modificadoras** — Shift, Ctrl, Alt, Cmd e Caps Lock são ignoradas (lista `IGNORAR`).
 5. **Gravação** — cada tecla é adicionada ao final de `log.txt`, em UTF-8.
 
+### `keylogger.pyw` (modo furtivo)
+
+É o mesmo código do `keylogger.py`, salvo com a extensão `.pyw`. No Windows, essa extensão é
+associada ao `pythonw.exe`, que executa o script **sem abrir janela de console** — o usuário não
+vê o processo rodando. É por isso que malwares usam `.pyw` (e `.vbs`) para se esconder.
+
+- **Executar:** duplo clique no arquivo ou `pythonw keylogger.pyw`;
+- **Encerrar:** não existe `Ctrl+C` sem console. Use o Gerenciador de Tarefas ou o PowerShell
+  (`Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force`).
+
 ### `keylogger_email.py`
 
 1. **Captura em memória** — as teclas são acumuladas em uma string `log`, sem gravar arquivo.
@@ -78,7 +89,8 @@ Sem a chave, o conteúdo não pode ser recuperado — é exatamente esse o princ
 malware-simulado-python/
 ├── ransomware.py          # script de criptografia
 ├── descriptografar.py     # script de restauração
-├── keylogger.py           # captura local de teclas
+├── keylogger.py           # captura local de teclas (console)
+├── keylogger.pyw          # versão furtiva — mesma captura sem janela de console
 ├── keylogger_email.py     # captura + envio por e-mail (credenciais via ambiente)
 ├── teste_files/           # arquivos fictícios usados no teste
 │   ├── dados_confidenciais
@@ -139,6 +151,8 @@ Arquivos restaurados com sucesso!
 
 4. Execute o keylogger:
 
+**Com console (`keylogger.py`):**
+
 ```bash
 python keylogger.py
 ```
@@ -146,9 +160,28 @@ python keylogger.py
 Digite em qualquer janela e abra o `log.txt` gerado na pasta do projeto.
 Para encerrar, pressione **Ctrl+C** no terminal.
 
-> O keylogger também pode ser renomeado para `.pyw` e executado com `pythonw`, rodando **sem
-> janela de console**. Nesse caso não há Ctrl+C: encerre pelo Gerenciador de Tarefas ou com
-> `Get-Process pythonw | Stop-Process -Force`.
+**Versão furtiva, sem console (`keylogger.pyw`):**
+
+Dê duplo clique em `keylogger.pyw` ou execute no terminal:
+
+```powershell
+pythonw keylogger.pyw
+```
+
+O script roda sem janela visível e grava no mesmo `log.txt`. Como não há terminal, encerre pelo
+**Gerenciador de Tarefas** (procure `Python` e finalize a tarefa) ou pelo PowerShell:
+
+```powershell
+Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
+```
+
+Para conferir se parou:
+
+```powershell
+Get-Process pythonw -ErrorAction SilentlyContinue
+```
+
+> Se não retornar nada, o processo foi encerrado.
 
 5. Execute o keylogger com envio por e-mail (opcional):
 
@@ -218,12 +251,19 @@ Senha de app nunca vai para o arquivo: um repositório público expõe também o
 Se uma senha for commitada por engano, **excluir em um novo commit não basta** — ela continua no
 histórico. O único conserto real é revogar a senha e gerar outra.
 
-### Pontos de atenção encontrados no laboratório
+### Sobre o SMTP
 
-- **`Timer` fora do `if log:`** — se o reagendamento ficar dentro do `if`, o primeiro ciclo com log vazio encerra a cadeia e o envio nunca mais acontece.
-- **`timeout` no `SMTP`** — sem ele, uma porta bloqueada trava o script indefinidamente, sem mensagem de erro.
-- **UTF-8 no `MIMEText`** — texto com acento gera `UnicodeEncodeError` no charset padrão.
-- **Limpar o `log` só depois do envio** — se a limpeza ficar no `except`, o conteúdo capturado é perdido quando o envio falha.
+- **SMTP** é o protocolo de envio de e-mail. O Gmail usa `smtp.gmail.com` na porta **587** com
+  `STARTTLS` (ou 465 com SSL).
+- **Senha de app**: com a verificação em duas etapas ativa, o Gmail não aceita a senha normal em
+  scripts — é preciso gerar uma senha de app de 16 caracteres.
+- **`smtplib`** é a biblioteca padrão para enviar e-mail; o pacote `secure-smtplib` (instalado em
+  aula) embrulha o `smtplib` forçando o TLS. O código final usa o `smtplib` padrão com
+  `starttls()` e dispensa o pacote extra.
+- **`MIMEText`** monta a mensagem; usar `"plain", "utf-8"` permite acentos no log.
+- **`Timer`**: agenda a função `enviar_email` para rodar de novo a cada 60 segundos.
+- O provedor de e-mail reage a envios automatizados em sequência com **alertas de segurança** —
+  é um sinal que defesas monitoram.
 
 ## 🚫 O que este projeto **não** faz
 
@@ -266,7 +306,11 @@ Para manter o caráter educacional e seguro, a simulação:
 - A importância do backup antes de qualquer operação destrutiva.
 - Como detectar o padrão "criptografia em massa + mensagem de resgate" (antivírus e EDR).
 - Como um listener global de teclado funciona na prática com `pynput`.
-- Como funciona o envio automatizado por SMTP e como o provedor de e-mail reage a ele.
+- Como o `.pyw` (`pythonw`) executa um script sem janela de console e por que isso é usado para furtividade.
+- Como encerrar um processo que roda sem terminal (Gerenciador de Tarefas / `Stop-Process`).
+- Como funciona o envio automatizado por SMTP com `STARTTLS`, `MIMEText` e senha de app.
+- Como o provedor de e-mail reage a envios automatizados (alertas de segurança).
+- Por que credenciais nunca ficam no código — variáveis de ambiente e `.gitignore`.
 - Por que MFA, gerenciador de senhas e EDR reduzem o impacto de um keylogger.
 
 ## 🔜 Próximos passos
