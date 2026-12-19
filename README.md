@@ -345,7 +345,7 @@ Para manter o caráter educacional e seguro, a simulação:
 
 **Gabriel Fazio** — [@gabrielffs2](https://github.com/gabrielffs2)
 
-Estudante de cibersegurança na DIO.
+Concluinte do Bootcamp de Cibersegurança do Santander na DIO.
 
 ---
 
